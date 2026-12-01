@@ -129,6 +129,18 @@ jobs:
           chrome-version: '157.0.8103.78'
           install-chromedriver: true
 
+      - name: Enable and verify the Chrome sandbox
+        env:
+          CHROME_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
+        run: |
+          sudo apparmor_parser -r <<EOF
+          abi <abi/4.0>,
+          profile fjordstand-ci-chrome "$(realpath "$CHROME_PATH")" flags=(unconfined) {
+            userns,
+          }
+          EOF
+          "$CHROME_PATH" --headless --dump-dom about:blank
+
       - name: Prepare test database
         run: bin/rails db:prepare
 
