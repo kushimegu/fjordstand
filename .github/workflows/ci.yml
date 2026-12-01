@@ -121,8 +121,13 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Check Chrome availability
-        run: google-chrome --version
+      - name: Set up Chrome and ChromeDriver
+        id: setup-chrome
+        uses: browser-actions/setup-chrome@v2
+        with:
+          # Capybara 3.40.0 cannot reset its sessions with Chrome 158.
+          chrome-version: '157.0.8103.78'
+          install-chromedriver: true
 
       - name: Prepare test database
         run: bin/rails db:prepare
@@ -131,4 +136,6 @@ jobs:
         run: bin/rails tailwindcss:build
 
       - name: Run RSpec
+        env:
+          SE_BROWSER_PATH: ${{ steps.setup-chrome.outputs.chrome-path }}
         run: bundle exec rspec
